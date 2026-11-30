@@ -13,6 +13,13 @@ export async function commitAndPush(params: CommitPushParams): Promise<GitRepoSt
 }
 
 /**
+ * Synchronise la branche courante avec `origin` via `git pull --rebase --autostash`.
+ */
+export async function pullRebase(path: string): Promise<GitRepoStatus> {
+  return invoke<GitRepoStatus>("git_pull_rebase", { path });
+}
+
+/**
  * Initializes the repository if needed and publishes it on GitHub through the `gh` CLI.
  */
 export async function publishRepo(params: PublishRepoParams): Promise<GitRepoStatus> {

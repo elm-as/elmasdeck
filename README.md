@@ -1,29 +1,70 @@
 # ElmasDeck
 
-**Premium Developer Workspace** personnel conçu pour centraliser l'environnement de développement local, les sites Netlify en production, les serveurs cloud, les consoles d'administration WebView2, le suivi Git et les applications intégrées au sein d'une interface desktop native sobre et rigoureuse.
+> **Édition Anniversaire Elmas · Avalonia Dev Community (ADC)** — *From Data to Systems*
+
+**ElmasDeck** est un poste de commandement desktop personnel (*offline-first*, zéro donnée simulée) qui réunit en une seule interface native Windows/Desktop :
+- un **Command Center multi-bases** (PostgreSQL, MySQL, SQLite, découverte `.env`, explorateur de tables & audit),
+- **Tâches & Cycles** inspiré de **Plane** (Kanban Pointer-Events, Liste, Cycles, échéances),
+- **Docs & Wiki** par blocs inspiré d'**AppFlowy** (`/slash`, modèles, arborescence, export Markdown),
+- **Agenda & Créneaux** inspiré de **Cal.diy** (calendrier mensuel, types de créneaux, disponibilités, liaison avec les tâches),
+- un **Cockpit Deep Work Focus** avec anneau SVG, stats/streak SQLite et **Capture rapide universelle** (`Ctrl+Shift+N`),
+- un **Workspace Dev complet** (Supervision Netlify/Cloud, Consoles WebView2 natives, Projets locaux, Git auto-rebase, Runner, Applications & mini-lecteur Spotify temps réel).
+
+![Ouverture ADC Anniversaire Elmas & Mur de Signatures](docs/screenshots/01-adc-intro-splash.png)
 
 ---
 
-## Décisions structurantes & Stack
+## Aperçu visuel
 
-- **Tauri v2 (Rust) + Svelte 5 Runes (TypeScript)**
-  - **Pourquoi cette stack** : empreinte mémoire native réduite (~15–25 Mo contre >200 Mo sous Electron), scan disque et Git parallélisés côté Rust, gestion fiable des arbres de processus Windows (`taskkill /T /F`), intégration de Child WebViews natives (`window.add_child`) sans restriction `X-Frame-Options` ni perte de session, et réactivité fine côté UI via les Runes Svelte 5.
-- **Direction artistique — Developer Workspace Premium** :
-  - Palette sombre calibrée (`#101216` canvas, `#161920` surface principale, `#20242E` surface élevée, `#2C313F` bordures franches `1px`, `#E7EBF3` texte principal, `#949CAB` texte secondaire, `#388BFD` accent Bleu Cobalt maîtrisé) avec déclinaison claire complète (`[data-theme="light"]`).
-  - Typographie locale bundlée (`Plus Jakarta Sans` / `Inter` + `JetBrains Mono` en `tabular-nums` sur l'ensemble des métriques, ports, latences, PID et chemins) et jeu d'icônes vectorielles homogène (`AppIcon.svelte`).
+### Command Center & Cockpit Deep Work Focus
+
+| Command Center (Obsidian Dark) | Cockpit Deep Work Focus + Spotify Deck |
+| :---: | :---: |
+| ![Command Center](docs/screenshots/02-command-center-dark.png) | ![Cockpit Deep Work Focus](docs/screenshots/03-focus-cockpit-dark.png) |
+
+### Tâches (Plane), Docs (AppFlowy) & Agenda (Cal.diy)
+
+| Kanban Tâches (Pointer-Events DnD) | Thème Clair + Pilule Focus & Mini Spotify |
+| :---: | :---: |
+| ![Tâches Kanban](docs/screenshots/04-tasks-kanban-dark.png) | ![Tâches Clair et Spotify](docs/screenshots/05-tasks-light-focus-spotify.png) |
+
+| Docs & Wiki par blocs (AppFlowy) | Agenda & Créneaux (Cal.diy) |
+| :---: | :---: |
+| ![Docs & Wiki](docs/screenshots/06-docs-appflowy-dark.png) | ![Agenda & Créneaux](docs/screenshots/07-calendar-caldiy-dark.png) |
+
+### Capture rapide, Passerelles & Explorateur Data
+
+| Capture rapide (`Ctrl+Shift+N`) | Passerelles Tâche ↔ Focus / Doc / Agenda |
+| :---: | :---: |
+| ![Capture rapide](docs/screenshots/08-quick-capture-dark.png) | ![Passerelles Drawer](docs/screenshots/09-issue-drawer-bridges-dark.png) |
+
+<p align="center">
+  <img src="docs/screenshots/10-datatable-light.png" alt="Explorateur DataTable & Colonnes (thème clair)" width="88%" />
+</p>
 
 ---
 
-## Architecture UX en 6 espaces
+## Stack & Décisions structurantes
 
-L'application est organisée par domaines métier (`src/domains/` et `src-tauri/src/`) autour d'un shell desktop rétractable (`Sidebar` `Ctrl+B`, `TopBar` contextuelle sans bordure Windows 11, `NotificationsPopover`, et `CommandPalette` `Ctrl+K`) et de six espaces principaux :
+- **Tauri v2 (Rust) + Svelte 5 Runes (TypeScript) + ECharts**
+  - **Pourquoi cette stack** : application desktop légère (~15–25 Mo au repos contre >200 Mo sous Electron), persistance locale atomique SQLite (`workspace.sqlite` via `sqlx`), Child WebViews natives (`window.add_child`) pour embarquer des consoles sans blocage `X-Frame-Options`, capture audio système WASAPI Windows et exécution Git/processus directe côté Rust.
+- **Identité visuelle AppFlowy × Cal.com Monochrome**
+  - Mode sombre **Obsidian Dark** (`#0A0A0A` canvas, `#141416` surface, `#1B1B1E` élevée, CTA `#FAFAFA`) et mode clair **Paper Light** (`#FFFFFF` / `#F7F7F8` / CTA `#111111`), statuts sémantiques stricts (`#22C55E`, `#F59E0B`, `#EF4444`) et accent analytique `#10B981`.
+  - Typographie locale bundlée (`Plus Jakarta Sans`, `Inter`, `JetBrains Mono` en `tabular-nums`) et icônes vectorielles centralisées (`AppIcon.svelte`).
+- **Organisation stricte (`ELMAS.md`)** : découpage par domaines métier (`src/domains/` et `src-tauri/src/`), contrats Rust → TypeScript générés automatiquement via `ts-rs`, fichiers limités à 350 lignes max et zéro mock opérationnel.
 
-1. **Overview (`Ctrl+1`)** — Centre de contrôle asymétrique : bandeau d'état global, disponibilité des sites, services cloud, incidents actifs, projets récents, flux d'activité, barres de latence HTTP, ports TCP actifs, raccourcis vers les consoles, tâches Studio, répartition des stacks et état des intégrations (widgets personnalisables).
-2. **Infrastructure (`Ctrl+2`)** — Supervision unifiée regroupant *Supervision*, *Sites Netlify* (recherche, filtres, tri, état HTTP, latence, inspecteur de déploiements), *Serveurs Cloud* (Render, Railway, Supabase, Vercel + gestion des clés API), *Santé HTTP & Ports actifs* (distinction explicite Opérationnel vs Erreur HTTP 4xx/5xx vs Indisponibilité réseau/DNS) et *Historique des incidents* horodaté.
-3. **Consoles (`Ctrl+3`)** — Navigateur intégré multi-onglets reposant sur les Child WebViews Tauri (`EmbeddedWebStage`) : groupes d'onglets (*Admin*, *Cloud*, *Localhost*, *Web*), barre d'adresse, historique précédent/suivant, rechargement, redémarrage de session, favoris, recherche et ouverture externe sans altérer le rendu des sites tiers.
-4. **Projets & Git (`Ctrl+4`)** — Inventaire centralisé en vue Liste ou Grille : favoris, statut Studio, technologies détectées, dépôt et branche Git, dernier commit, emplacement local, filtres, tri, fiches projet (`ProjectSheet`), panneau `GitPanel` (commit, push, création de branche ou de dépôt GitHub avec protection anti-fuite de secrets) et console d'exécution temps réel (`RunnerConsole`).
-5. **Applications (`Ctrl+5`)** — Bibliothèque d'applications classée par catégories (*Audio & Social*, *Éditeurs & IDE*, *Plateformes Cloud*, *Favoris*) conservant Spotify (OAuth PKCE + Windows SMTC filtré + spectre audio temps réel), Discord intégré et lancement direct des IDE installés (`Antigravity`, `VS Code`, `Cursor`).
-6. **Paramètres (`Ctrl+6` / `Ctrl+,`)** — Configuration structurée en 9 rubriques : *Général & Workspaces*, *Apparence* (thème, densité, réduction des animations), *Navigation & Widgets*, *Modules & Intégrations*, *Raccourcis clavier*, *Stockage & Sessions*, *Notifications*, *Préférences* et *Informations*.
+---
+
+## Fonctionnalités principales
+
+- **Écran d'ouverture ADC (`AdcIntroSplash`)** : séquence d'entrée célébrant l'anniversaire d'Elmas et le mur de signatures de l'*Avalonia Dev Community* (avec inspecteur zoom/pan + téléchargement), rejouable à tout moment via `Ctrl+K`.
+- **Tâches & Cycles (`issues`)** : vues Kanban (`Backlog`, `À faire`, `En cours`, `En revue`, `Terminé`), Liste et Cycles ; glisser-déposer fluide par *Pointer Events* (compatible Windows WebView2 avec `dragDropEnabled: false`) et raccourcis `Alt+←` / `Alt+→`.
+- **Docs & Wiki (`docs`)** : arborescence hiérarchique, pages épinglées, éditeur par blocs (`/` slash menu), modèles prêts à l'emploi, glisser-déposer des blocs, export Markdown en 1 clic et conversion d'une case *todo* en tâche Plane.
+- **Agenda & Créneaux (`calendar`)** : grille mensuelle liée aux échéances des tâches, types de créneaux réutilisables, disponibilités hebdomadaires et tiroir de planification.
+- **Cockpit Deep Work Focus (`focus`)** : minuterie `15m / 25m / 50m / 5m`, liaison avec les tâches Plane, notes de session, statistiques et *streak* journalier persistés dans `workspace.sqlite`, lecteur Spotify intégré et pilule live dans la barre supérieure.
+- **Capture rapide & Passerelles (`Ctrl+Shift+N`)** : création immédiate d'une tâche, page Doc ou rendez-vous depuis n'importe quel écran ; création de *Spec Doc*, blocage d'agenda ou lancement de session Focus directement depuis une issue.
+- **Explorateur BD & Command Center (`data-source`, `dashboard`)** : connexion multi-bases SQLite/PostgreSQL/MySQL, masquage PII/secrets par défaut, `DataTable` avec densité `S/M/L`, colonnes épinglées, sélecteur de colonnes persisté et export `CSV` / `JSON`.
+- **Dev, Infrastructure & Git (`git_ops`, `runner`, `netlify`, `cloud`)** : inventaire de dépôts, `RunnerConsole` temps réel, consoles WebView2 et panneau `GitPanel` avec protection anti-fuite de secrets, bouton **Pull (rebase)** et **rattrapage automatique `pull --rebase --autostash`** si un push échoue pour divergence `non-fast-forward`.
 
 ---
 
@@ -31,43 +72,49 @@ L'application est organisée par domaines métier (`src/domains/` et `src-tauri/
 
 | Raccourci | Action |
 | :--- | :--- |
-| `Ctrl+K` | Ouvrir la Command Palette globale (pages, projets, sites, consoles, apps, actions, paramètres) |
-| `Ctrl+1` … `Ctrl+6` | Naviguer directement vers Overview, Infrastructure, Consoles, Projets & Git, Applications, Paramètres |
-| `Ctrl+B` | Réduire ou déployer la barre latérale |
-| `Ctrl+R` | Relancer la synchronisation complète du workspace actif |
-| `Ctrl+,` | Ouvrir l'espace Paramètres |
-| `Échap` | Fermer le panneau latéral, la modale active ou quitter les Paramètres |
+| `Ctrl+K` | Ouvrir la Command Palette unifiée (pages, tâches, docs, RDV, projets, actions) |
+| `Ctrl+Shift+F` | Ouvrir ou réduire le Cockpit Deep Work Focus |
+| `Ctrl+Shift+N` | Ouvrir la Capture rapide universelle (Tâche / Note Doc / RDV) |
+| `Ctrl+1` … `Ctrl+9` | Naviguer directement entre les espaces principaux |
+| `Ctrl+B` | Replier ou déplier la barre latérale |
+| `Ctrl+R` | Synchroniser l'ensemble du workspace et des modules |
+| `Ctrl+,` | Ouvrir les Paramètres |
+| `Alt+←` / `Alt+→` | Déplacer la carte Kanban sélectionnée vers la colonne précédente / suivante |
+| `Échap` | Fermer le tiroir, la modale ou la vue superposée active |
 
 ---
 
 ## Prérequis & Lancement
 
-- **Prérequis** : Node.js 22+, `pnpm`, toolchain Rust (`cargo` / `rustc`), et optionnellement `netlify-cli` authentifié (`netlify login`) ou `NETLIFY_AUTH_TOKEN`.
+- **Prérequis** : Node.js 22+, `pnpm`, chaîne Rust (`cargo` / `rustc`), Git et optionnellement GitHub CLI (`gh`) / Netlify CLI.
 
 ```powershell
-# Développement
+# Installer les dépendances
 pnpm install
+
+# Lancer l'application desktop en développement
 pnpm tauri dev
 
-# Build de production Windows
+# Compiler l'installeur / binaire Windows
 pnpm tauri build
 ```
 
-## Vérifications qualité & Tests E2E
+### Vérifications qualité
 
 ```powershell
-pnpm check
-pnpm build
-cargo check --manifest-path src-tauri/Cargo.toml
-node tests/e2e/run-e2e-suite.mjs --build
+pnpm exec svelte-kit sync
+pnpm exec svelte-check --tsconfig ./tsconfig.json
+pnpm exec vite build
+cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
 ---
 
-## Persistance locale & Sécurité
+## Persistance locale & Données sensibles
 
+- **Workspace SQLite (Tâches, Cycles, Docs, Agenda, Focus)** : `%APPDATA%\ElmasDeck\workspace.sqlite`
 - **Paramètres & Workspaces** : `%APPDATA%\ElmasDeck\settings.json`
-- **Métadonnées Studio (tâches, notes, statuts)** : `%APPDATA%\ElmasDeck\studio.json`
-- **Clés API Cloud & OAuth Spotify PKCE** : `%APPDATA%\ElmasDeck\secrets.json` et `%APPDATA%\ElmasDeck\spotify.json` (Redirect URI Spotify : `http://127.0.0.1:47821/callback`)
+- **Profils de connexions BD (sans secrets)** : `%APPDATA%\ElmasDeck\connections.toml`
+- **Clés API Cloud & OAuth Spotify PKCE** : `%APPDATA%\ElmasDeck\secrets.json` et `%APPDATA%\ElmasDeck\spotify.json` (Redirect URI : `http://127.0.0.1:47821/callback`)
 - **Sessions WebView2 isolées** : `%LOCALAPPDATA%\com.elmas.elmasdeck\embedded-sessions`
-- **Préférences UI, onglets Consoles & journal d'incidents** : `localStorage` local (`elmasdeck.preferences.v1`, `elmasdeck.consoles.v1`, `elmasdeck.incidents.v1`)
+- **Préférences d'affichage locales** : `localStorage` (`elmasdeck.preferences.v1`, `elmasdeck.consoles.v1`, `elmasdeck.spotify-float.v1`, `elmasdeck.datatable.*.v1`)

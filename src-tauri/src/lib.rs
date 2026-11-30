@@ -92,6 +92,7 @@ pub fn run() {
             embedded_view::close_embedded_view,
             git_ops::git_repo_status,
             git_ops::git_commit_and_push,
+            git_ops::git_pull_rebase,
             git_ops::git_publish_repo,
             inventory::scan_workspace_projects,
             media::fetch_now_playing,

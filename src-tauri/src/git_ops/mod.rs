@@ -66,6 +66,24 @@ pub async fn git_commit_and_push(request: CommitPushRequest) -> Result<GitRepoSt
     read_status(&dir).await
 }
 
+/// Pulls and rebases the current branch against `origin/<branch>`, aborting cleanly if conflicts occur.
+#[tauri::command]
+pub async fn git_pull_rebase(path: String) -> Result<GitRepoStatus, String> {
+    let dir = project_dir(&path)?;
+    let status = read_status(&dir).await?;
+    if !status.is_repo {
+        return Err("Ce dossier ne contient pas de dépôt Git.".to_string());
+    }
+    if status.remote_url.is_none() {
+        return Err("Aucun dépôt distant 'origin' configuré.".to_string());
+    }
+    let branch = status
+        .branch
+        .ok_or_else(|| "Branche introuvable (HEAD détaché).".to_string())?;
+    pull_rebase_branch(&dir, &branch).await?;
+    read_status(&dir).await
+}
+
 /// Initializes a repository if needed, makes the first commit and publishes it on GitHub via `gh`.
 #[tauri::command]
 pub async fn git_publish_repo(request: PublishRepoRequest) -> Result<GitRepoStatus, String> {
@@ -135,12 +153,40 @@ async fn push_current_branch(dir: &Path) -> Result<(), String> {
     if status.remote_url.is_none() {
         return Err("Aucun dépôt distant. Publie d'abord le projet sur GitHub.".to_string());
     }
-    if status.upstream.is_some() {
-        run_git(dir, &["push"]).await?;
-        return Ok(());
+    let push_args: &[&str] = if status.upstream.is_some() {
+        &["push"]
+    } else {
+        &["push", "-u", "origin", &branch]
+    };
+
+    if let Err(push_err) = run_git(dir, push_args).await {
+        if !is_non_fast_forward_error(&push_err) {
+            return Err(push_err);
+        }
+        pull_rebase_branch(dir, &branch).await?;
+        run_git(dir, push_args).await?;
     }
-    run_git(dir, &["push", "-u", "origin", &branch]).await?;
     Ok(())
+}
+
+async fn pull_rebase_branch(dir: &Path, branch: &str) -> Result<(), String> {
+    let args = ["pull", "--rebase", "--autostash", "origin", branch];
+    if let Err(err) = run_git(dir, &args).await {
+        let _ = run_git(dir, &["rebase", "--abort"]).await;
+        return Err(format!(
+            "Synchronisation automatique (pull --rebase) annulée suite à un conflit ou une erreur : {err}. Résous le conflit manuellement dans ton terminal."
+        ));
+    }
+    Ok(())
+}
+
+pub(crate) fn is_non_fast_forward_error(err: &str) -> bool {
+    let lower = err.to_lowercase();
+    lower.contains("non-fast-forward")
+        || lower.contains("fetch first")
+        || lower.contains("[rejected]")
+        || lower.contains("behind its remote counterpart")
+        || lower.contains("failed to push some refs")
 }
 
 fn project_dir(path: &str) -> Result<PathBuf, String> {
@@ -165,4 +211,64 @@ fn validate_repo_name(name: &str) -> Result<(), String> {
 
 fn non_empty(value: Option<&str>) -> Option<&str> {
     value.map(str::trim).filter(|v| !v.is_empty())
+}
+
+#[cfg(test)]
+mod tests {
+    use chrono::Utc;
+
+    use super::*;
+
+    async fn configure_test_repo(dir: &Path) {
+        run_git(dir, &["config", "user.name", "Elmas Test"]).await.expect("git user.name");
+        run_git(dir, &["config", "user.email", "test@elmascore.local"]).await.expect("git user.email");
+    }
+
+    #[test]
+    fn detects_github_non_fast_forward_rejection_messages() {
+        let github_err = "To https://github.com/elm-as/elmasdeck.git\n ! [rejected] main -> main (non-fast-forward)\nerror: failed to push some refs";
+        assert!(is_non_fast_forward_error(github_err));
+        assert!(is_non_fast_forward_error("Updates were rejected because the remote contains work (fetch first)"));
+        assert!(!is_non_fast_forward_error("Authentication failed for remote"));
+    }
+
+    #[tokio::test]
+    async fn git_commit_and_push_auto_rebases_on_non_fast_forward() {
+        let nanos = Utc::now().timestamp_nanos_opt().unwrap_or(0);
+        let root = std::env::temp_dir().join(format!("elmas_git_{}_{}", std::process::id(), nanos));
+        let _ = std::fs::remove_dir_all(&root);
+        let bare = root.join("origin.git");
+        let clone_a = root.join("clone_a");
+        let clone_b = root.join("clone_b");
+        std::fs::create_dir_all(&bare).expect("mkdir bare");
+
+        run_git(&bare, &["init", "--bare", "-b", "main"]).await.expect("bare init");
+        run_git(&root, &["clone", bare.to_str().unwrap(), "clone_a"]).await.expect("clone a");
+        configure_test_repo(&clone_a).await;
+        std::fs::write(clone_a.join("README.md"), "init\n").expect("write init");
+        run_git(&clone_a, &["checkout", "-b", "main"]).await.ok();
+        run_git(&clone_a, &["add", "-A"]).await.expect("add a");
+        run_git(&clone_a, &["commit", "-m", "initial"]).await.expect("commit a");
+        run_git(&clone_a, &["push", "-u", "origin", "main"]).await.expect("push a init");
+
+        run_git(&root, &["clone", bare.to_str().unwrap(), "clone_b"]).await.expect("clone b");
+        configure_test_repo(&clone_b).await;
+        std::fs::write(clone_b.join("remote.txt"), "from github\n").expect("write remote");
+        run_git(&clone_b, &["add", "-A"]).await.expect("add b");
+        run_git(&clone_b, &["commit", "-m", "remote commit"]).await.expect("commit b");
+        run_git(&clone_b, &["push", "origin", "main"]).await.expect("push b");
+
+        std::fs::write(clone_a.join("local.txt"), "from deck\n").expect("write local");
+        let status = git_commit_and_push(CommitPushRequest {
+            path: clone_a.to_string_lossy().into_owned(),
+            message: Some("deck commit".into()),
+            new_branch: None,
+        })
+        .await
+        .expect("auto-rebase and push succeeds");
+
+        assert!(clone_a.join("remote.txt").exists());
+        assert_eq!(status.ahead, 0);
+        let _ = std::fs::remove_dir_all(&root);
+    }
 }

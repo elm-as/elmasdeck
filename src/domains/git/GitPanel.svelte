@@ -1,6 +1,6 @@
 <script lang="ts">
   import AppIcon from "../shell/AppIcon.svelte";
-  import { commitAndPush, describeChangeCode, fetchGitStatus, publishRepo, suggestRepoName } from "./git-service";
+  import { commitAndPush, describeChangeCode, fetchGitStatus, publishRepo, pullRebase, suggestRepoName } from "./git-service";
   import type { GitRepoStatus, RepoVisibility } from "./git-types";
 
   interface Props {
@@ -66,6 +66,19 @@
       onChanged();
     }, "Dépôt créé sur GitHub.");
   }
+
+  function handlePullRebase() {
+    void run(async () => {
+      status = await pullRebase(projectPath);
+      onChanged();
+    }, "Branche synchronisée (pull --rebase).");
+  }
+
+  function handleRefreshStatus() {
+    void run(async () => {
+      status = await fetchGitStatus(projectPath);
+    });
+  }
 </script>
 
 <aside class="git-panel">
@@ -81,9 +94,14 @@
         </p>
       {/if}
     </div>
-    <button type="button" class="icon-btn" title="Fermer" aria-label="Fermer" onclick={onClose}>
-      <AppIcon name="close" size={14} />
-    </button>
+    <div class="head-actions">
+      <button type="button" class="icon-btn" title="Actualiser l'état Git" aria-label="Actualiser l'état Git" disabled={isBusy} onclick={handleRefreshStatus}>
+        <AppIcon name="refresh" size={13} />
+      </button>
+      <button type="button" class="icon-btn" title="Fermer" aria-label="Fermer" onclick={onClose}>
+        <AppIcon name="close" size={14} />
+      </button>
+    </div>
   </header>
 
   {#if error}<p class="msg error">{error}</p>{/if}
@@ -128,9 +146,15 @@
       {#if target === "new"}
         <input class="search-field full tabular" bind:value={newBranch} placeholder="feature/ma-branche" />
       {/if}
-      <button type="submit" class="btn btn-accent" disabled={!canSubmit}>
-        {isBusy ? "En cours…" : hasChanges ? "Commit et push" : "Push"}
-      </button>
+      <div class="git-btn-row">
+        <button type="button" class="btn" disabled={isBusy} onclick={handlePullRebase}>
+          <AppIcon name="arrow-down" size={12} />
+          <span>{status.behind > 0 ? `Pull (${status.behind})` : "Pull (rebase)"}</span>
+        </button>
+        <button type="submit" class="btn btn-accent push-btn" disabled={!canSubmit}>
+          {isBusy ? "En cours…" : hasChanges ? "Commit et push" : "Push"}
+        </button>
+      </div>
     </form>
   {/if}
 </aside>
@@ -153,6 +177,9 @@
     align-items: flex-start;
     border-bottom: 1px solid var(--border-hairline);
   }
+  .head-actions { display: inline-flex; align-items: center; gap: 4px; }
+  .git-btn-row { display: flex; align-items: center; gap: 8px; }
+  .push-btn { flex: 1; }
 
   h3 {
     margin: 0;
