@@ -68,9 +68,7 @@ export class AppShellController {
   gitProject = $state<ProjectEntry | null>(null);
   globalError = $state<string | null>(null);
 
-  readonly reportError = (message: string) => {
-    this.globalError = message;
-  };
+  readonly reportError = (message: string) => { this.globalError = message; };
   readonly toasts = new ToastController();
   readonly dataSources = new DataSourceSession();
   readonly settings = new SettingsSession(this.reportError);
@@ -96,12 +94,8 @@ export class AppShellController {
 
   nowPlaying = $derived(resolveNowPlayingDisplay(this.spotify.playback, this.systemMedia.info));
   isOverlayOpen = $derived(
-    this.settings.hasActiveOverlay ||
-      this.isOnboardingExtraOpen ||
-      this.isNotificationsOpen ||
-      this.isIntroSplashOpen ||
-      this.focus.isCockpitOpen ||
-      this.isQuickCaptureOpen,
+    this.settings.hasActiveOverlay || this.isOnboardingExtraOpen || this.isNotificationsOpen ||
+      this.isIntroSplashOpen || this.focus.isCockpitOpen || this.isQuickCaptureOpen,
   );
   isMainWebviewVisible = $derived(
     this.activeSection === "dev" && this.devTab === "consoles" && this.consoles.activeTab !== null,
@@ -306,13 +300,19 @@ export class AppShellController {
 
   runProject = (project: ProjectEntry): void => launchShellProject(this.runner, project);
 
-  refreshAll = (): void => {
-    this.globalError = null;
+  readonly bridges = createWorkspaceBridges(this);
+
+  #refreshLocalModules(): void {
     void this.dataSources.refreshAll();
     void this.issues.refresh();
     void this.docs.refresh();
     void this.calendar.refresh();
     void this.focus.refresh();
+  }
+
+  refreshAll = (): void => {
+    this.globalError = null;
+    this.#refreshLocalModules();
     const root = this.settings.activeRootPath.trim();
     if (!root || root !== this.#lastScannedRoot) return;
     void this.workspace.refreshAll(root, this.settings.enabledModules);
@@ -321,14 +321,9 @@ export class AppShellController {
   onWindowKeydown = (event: KeyboardEvent): void => handleShellKeydown(event, this);
 
   openUrl = (url: string): void => void runSafeShellAction(() => openExternalUrl(url), this.reportError);
-  openIde = (path: string): void =>
-    void runSafeShellAction(() => openProjectInIde(path, this.settings.activeIde), this.reportError);
-  openWorkspaceInSpecificIde = (ide: IdeTarget): void => {
-    if (!this.settings.activeRootPath) return;
-    void runSafeShellAction(() => openProjectInIde(this.settings.activeRootPath, ide), this.reportError);
-  };
-  openFolder = (path: string): void =>
-    void runSafeShellAction(() => openProjectFolder(path), this.reportError);
+  openIde = (path: string): void => void runSafeShellAction(() => openProjectInIde(path, this.settings.activeIde), this.reportError);
+  openWorkspaceInSpecificIde = (ide: IdeTarget): void => { if (this.settings.activeRootPath) void runSafeShellAction(() => openProjectInIde(this.settings.activeRootPath, ide), this.reportError); };
+  openFolder = (path: string): void => void runSafeShellAction(() => openProjectFolder(path), this.reportError);
 
   mount(): () => void {
     let detachRunner: (() => void) | null = null;
@@ -337,11 +332,7 @@ export class AppShellController {
     void this.audioLevels.attach().then((detach) => (detachAudio = detach));
     void this.studio.load();
     void this.settings.initialize();
-    void this.dataSources.refreshAll();
-    void this.issues.refresh();
-    void this.docs.refresh();
-    void this.calendar.refresh();
-    void this.focus.refresh();
+    this.#refreshLocalModules();
     return () => {
       detachRunner?.();
       detachAudio?.();
@@ -350,11 +341,4 @@ export class AppShellController {
       this.systemMedia.stop();
     };
   }
-  readonly bridges = createWorkspaceBridges({
-    docs: this.docs,
-    calendar: this.calendar,
-    issues: this.issues,
-    toasts: this.toasts,
-    navigateSection: (sec) => this.navigateSection(sec),
-  });
 }

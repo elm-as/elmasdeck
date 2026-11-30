@@ -14,10 +14,25 @@ export interface WorkspaceBridgeContext {
   navigateSection: (section: ActiveSection) => void;
 }
 
+export interface WorkspaceBridgeHost {
+  docs: DocsSession;
+  calendar: CalendarSession;
+  issues: IssuesSession;
+  toasts: ToastController;
+  navigateSection: (section: ActiveSection) => void;
+}
+
 /**
  * Fabrique l'objet de passerelles cross-modules pour `AppShellController` sans alourdir le shell.
  */
-export function createWorkspaceBridges(ctx: WorkspaceBridgeContext) {
+export function createWorkspaceBridges(host: WorkspaceBridgeHost) {
+  const ctx: WorkspaceBridgeContext = {
+    docs: host.docs,
+    calendar: host.calendar,
+    issues: host.issues,
+    toasts: host.toasts,
+    navigateSection: (sec) => host.navigateSection(sec),
+  };
   return {
     createSpecDoc: (issue: IssueRecord) => createSpecDocFromIssue(ctx, issue),
     scheduleIssue: (issue: IssueRecord) => scheduleIssueInCalendar(ctx, issue),

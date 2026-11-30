@@ -9,6 +9,7 @@
   import { formatNumber } from "../design-system/formatters";
   import type { DataSourceSession } from "../data-source/data-source-session.svelte";
   import type { DocPageSummary } from "../docs/generated-types";
+  import type { FocusSummary } from "../focus/generated-types";
   import type { IncidentRecord } from "../infrastructure/infrastructure-types";
   import type { IssueRecord } from "../issues/generated-types";
   import AppIcon from "../shell/AppIcon.svelte";
@@ -23,12 +24,14 @@
     issues?: readonly IssueRecord[];
     docPages?: readonly DocPageSummary[];
     bookings?: readonly BookingRecord[];
+    focusSummary?: FocusSummary;
     onOpenConnections: () => void;
     onOpenProject: (connectionId: string) => void;
     onOpenAudit: () => void;
     onOpenIssues?: () => void;
     onOpenDoc?: (pageId: string | null) => void;
     onOpenCalendar?: () => void;
+    onOpenFocus?: () => void;
   }
 
   let {
@@ -39,12 +42,14 @@
     issues = [],
     docPages = [],
     bookings = [],
+    focusSummary,
     onOpenConnections,
     onOpenProject,
     onOpenAudit,
     onOpenIssues = () => {},
     onOpenDoc = () => {},
     onOpenCalendar = () => {},
+    onOpenFocus,
   }: Props = $props();
 
   let summary = $derived(dataSources.summary);
@@ -212,9 +217,11 @@
     {issues}
     {docPages}
     {bookings}
+    {focusSummary}
     {onOpenIssues}
     {onOpenDoc}
     {onOpenCalendar}
+    {onOpenFocus}
   />
 </section>
 

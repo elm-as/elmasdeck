@@ -226,7 +226,7 @@
 
 <style>
   .qc-backdrop { position: fixed; inset: 0; z-index: 870; background: var(--overlay-bg); backdrop-filter: blur(4px); display: flex; align-items: flex-start; justify-content: center; padding: 11vh 20px 20px; }
-  .qc-dialog { width: min(620px, 100%); background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--shadow-xl); overflow: hidden; }
+  .qc-dialog { width: min(620px, 100%); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--shadow-overlay); overflow: hidden; }
   .qc-head { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .qc-brand { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--text); }
   .qc-form { padding: 14px; display: flex; flex-direction: column; gap: 12px; }

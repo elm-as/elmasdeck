@@ -38,12 +38,18 @@
     activeIncidentsCount={app.incidents.activeIncidents.length + app.dataSources.summary.errorCount}
     showIncidentBadge={app.preferences.prefs.notifications.incidentBadge}
     sidebarCollapsed={app.preferences.prefs.sidebarCollapsed}
+    focusActive={app.focus.isActive}
+    focusRunning={app.focus.isRunning}
+    focusClock={app.focus.clockLabel}
+    focusLabel={app.focus.activeTag}
     onToggleSidebar={() => app.preferences.toggleSidebar()}
     onRefresh={app.refreshAll}
     onOpenCommandPalette={() => app.settings.openCommandPalette()}
     onOpenNotifications={() => (app.isNotificationsOpen = !app.isNotificationsOpen)}
     onOpenStatusTarget={() => app.navigateInfraTab("incidents")}
     onToggleTheme={() => void app.settings.toggleTheme()}
+    onOpenFocus={() => app.focus.openCockpit()}
+    onOpenQuickCapture={() => (app.isQuickCaptureOpen = true)}
   />
 
   {#if app.globalError}
@@ -103,6 +109,7 @@
           issues={app.issues}
           docs={app.docs}
           calendar={app.calendar}
+          focus={app.focus}
           workspace={app.workspace}
           runner={app.runner}
           inspector={app.inspector}
@@ -129,6 +136,9 @@
           onOpenUrl={app.openUrl}
           onRefresh={app.refreshAll}
           onNavigate={app.navigateSection}
+          onCreateSpecDoc={app.bridges.createSpecDoc}
+          onScheduleInCalendar={app.bridges.scheduleIssue}
+          onPromoteTodo={(input) => void app.bridges.promoteTodo(input)}
         />
 
         <ShellSidePanels
@@ -165,17 +175,20 @@
     dataSources={app.dataSources}
     incidents={app.incidents}
     workspace={app.workspace}
+    issuesSession={app.issues}
+    docsSession={app.docs}
+    calendarSession={app.calendar}
+    focus={app.focus}
+    toasts={app.toasts}
     nowPlaying={app.nowPlaying}
     audioLevels={app.audioLevels.levels}
     hasAudioSignal={app.audioLevels.hasSignal}
     activeSideApp={app.activeSideApp}
-    issues={app.issues.issues}
-    docPages={app.docs.pages}
-    bookings={app.calendar.bookings}
     isMainWebviewVisible={app.isMainWebviewVisible}
     isNotificationsOpen={app.isNotificationsOpen}
     isOnboardingExtraOpen={app.isOnboardingExtraOpen}
     isIntroSplashOpen={app.isIntroSplashOpen}
+    isQuickCaptureOpen={app.isQuickCaptureOpen}
     onCloseNotifications={() => (app.isNotificationsOpen = false)}
     onNavigate={app.navigateSection}
     onOpenDocPage={(pageId) => {
@@ -200,6 +213,10 @@
     onCloseOnboarding={() => (app.isOnboardingExtraOpen = false)}
     onReplayIntro={() => (app.isIntroSplashOpen = true)}
     onCloseIntroSplash={() => (app.isIntroSplashOpen = false)}
+    onOpenQuickCapture={() => (app.isQuickCaptureOpen = true)}
+    onCloseQuickCapture={() => (app.isQuickCaptureOpen = false)}
+    onCompleteFocusIssue={app.bridges.completeIssue}
+    onAppendFocusNotes={app.bridges.appendIssueNotes}
     onRefresh={app.refreshAll}
   />
 

@@ -101,8 +101,9 @@
               type="button"
               class="ds-btn ds-btn-subtle ds-btn-sm"
               onclick={() => {
+                const targetIssue = issue;
                 onClose();
-                onStartFocus(issue);
+                if (targetIssue) onStartFocus(targetIssue);
               }}
             >
               <AppIcon name="clock" size={12} />
@@ -114,8 +115,9 @@
               type="button"
               class="ds-btn ds-btn-subtle ds-btn-sm"
               onclick={() => {
+                const targetIssue = issue;
                 onClose();
-                void onCreateSpecDoc(issue);
+                if (targetIssue) void onCreateSpecDoc(targetIssue);
               }}
             >
               <AppIcon name="file-text" size={12} />

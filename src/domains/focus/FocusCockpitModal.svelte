@@ -1,12 +1,13 @@
 <script lang="ts">
   import Badge from "../design-system/Badge.svelte";
-  import { formatAbidjanDate } from "../design-system/formatters";
   import type { ToastController } from "../design-system/toast-store.svelte";
   import type { IssueRecord } from "../issues/generated-types";
   import type { AudioLevels } from "../media/audio-levels-session.svelte";
   import type { MediaAction } from "../media/media-service";
   import type { NowPlayingDisplay } from "../media/now-playing-display";
   import AppIcon from "../shell/AppIcon.svelte";
+  import FocusAudioDeck from "./FocusAudioDeck.svelte";
+  import FocusHistoryPanel from "./FocusHistoryPanel.svelte";
   import {
     computeRingDashOffset,
     FOCUS_PRESETS,
@@ -45,13 +46,6 @@
     issues.filter((i) => i.state !== "done" && i.state !== "cancelled"),
   );
   let dashOffset = $derived(computeRingDashOffset(session.progress, RING_CIRCUMFERENCE));
-  let bars = $derived([
-    audioLevels[0] * 0.78,
-    audioLevels[0],
-    audioLevels[1],
-    audioLevels[2],
-    audioLevels[2] * 0.78,
-  ]);
   let completingIssue = $state(false);
   let appendingNotes = $state(false);
 
@@ -222,52 +216,15 @@
             {/if}
           </div>
 
-          <div class="spotify-deck">
-            <div class="deck-track">
-              <AppIcon name="spotify" size={15} />
-              <div class="deck-copy">
-                <span class="deck-title">{nowPlaying.active ? nowPlaying.title : "Audio système"}</span>
-                <span class="deck-artist">{nowPlaying.active ? nowPlaying.artist || "En lecture" : "Prêt"}</span>
-              </div>
-              <div class="deck-eq" aria-hidden="true">
-                {#each bars as val}
-                  <span
-                    class="eq-bar"
-                    style={`height:${Math.max(4, Math.round((nowPlaying.isPlaying && hasAudioSignal ? val : nowPlaying.isPlaying ? 0.35 : 0.12) * 18))}px`}
-                  ></span>
-                {/each}
-              </div>
-            </div>
-            <div class="deck-controls">
-              <button type="button" class="deck-btn" aria-label="Piste précédente" onclick={() => onMediaAction("previous")}>
-                <AppIcon name="prev" size={12} />
-              </button>
-              <button type="button" class="deck-btn" aria-label="Lecture / Pause" onclick={() => onMediaAction("play_pause")}>
-                <AppIcon name={nowPlaying.isPlaying ? "pause" : "play"} size={12} />
-              </button>
-              <button type="button" class="deck-btn" aria-label="Piste suivante" onclick={() => onMediaAction("next")}>
-                <AppIcon name="next" size={12} />
-              </button>
-            </div>
-          </div>
+          <FocusAudioDeck
+            {nowPlaying}
+            {audioLevels}
+            {hasAudioSignal}
+            {onMediaAction}
+          />
         </section>
 
         <aside class="context-col">
-          <div class="stats-bar tabular-nums">
-            <div class="stat-pill">
-              <span class="stat-k">Aujourd'hui</span>
-              <span class="stat-v">{formatFocusDurationMinutes(session.summary.todayMinutes)}</span>
-            </div>
-            <div class="stat-pill">
-              <span class="stat-k">Sessions</span>
-              <span class="stat-v">{session.summary.todaySessions}</span>
-            </div>
-            <div class="stat-pill">
-              <span class="stat-k">Série</span>
-              <span class="stat-v">{session.summary.streakDays} j</span>
-            </div>
-          </div>
-
           <div class="ctx-block">
             <div class="ctx-label-row">
               <label for="fc-issue-sel">Tâche liée</label>
@@ -309,32 +266,10 @@
             ></textarea>
           </div>
 
-          <div class="history-box">
-            <div class="ctx-label-row">
-              <span class="hist-title">Historique récent</span>
-              <span class="hist-total tabular-nums">Cumul : {formatFocusDurationMinutes(session.summary.totalMinutes)}</span>
-            </div>
-
-            {#if session.summary.recentSessions.length === 0}
-              <p class="hist-empty">Aucune session enregistrée pour l'instant.</p>
-            {:else}
-              <div class="hist-list">
-                {#each session.summary.recentSessions.slice(0, 6) as item (item.id)}
-                  <div class="hist-row">
-                    <div class="hist-main">
-                      <span class="hist-name">{item.title}</span>
-                      <span class="hist-meta tabular-nums">
-                        {item.projectKey} · {formatFocusDurationMinutes(Math.max(1, Math.round(item.elapsedSeconds / 60)))} · {formatAbidjanDate(item.startedAt, "short")}
-                      </span>
-                    </div>
-                    <button type="button" class="hist-del" aria-label="Supprimer session" onclick={() => void session.removeSession(item.id)}>
-                      <AppIcon name="trash" size={12} />
-                    </button>
-                  </div>
-                {/each}
-              </div>
-            {/if}
-          </div>
+          <FocusHistoryPanel
+            summary={session.summary}
+            onDeleteSession={(id) => session.removeSession(id)}
+          />
         </aside>
       </div>
     </div>
@@ -369,36 +304,12 @@
   .fc-btn-primary { background: #fafafa; color: #09090b; }
   .fc-btn-subtle { background: #1c1c21; border-color: rgba(255, 255, 255, 0.14); color: #fafafa; }
   .fc-btn-ghost { background: transparent; border-color: rgba(255, 255, 255, 0.12); color: #d4d4d8; }
-  .spotify-deck { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); background: #141418; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .deck-track { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; color: #fafafa; }
-  .deck-copy { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-  .deck-title { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .deck-artist { font-size: 11px; color: #a1a1aa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .deck-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 18px; }
-  .eq-bar { width: 2.5px; border-radius: 99px; background: #1db954; transition: height 110ms linear; }
-  .deck-controls { display: inline-flex; align-items: center; gap: 4px; }
-  .deck-btn { width: 26px; height: 26px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.12); background: #1c1c21; color: #fafafa; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
   .context-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-  .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .stat-pill { padding: 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.09); background: #141418; display: flex; flex-direction: column; gap: 2px; }
-  .stat-k { font-size: 11px; color: #a1a1aa; }
-  .stat-v { font-size: 16px; font-weight: 700; }
   .ctx-block { display: flex; flex-direction: column; gap: 6px; }
   .ctx-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #a1a1aa; }
   .mini-link { border: none; background: transparent; color: #fafafa; font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 0; }
   .fc-select, .fc-textarea { width: 100%; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.12); background: #141418; color: #fafafa; font-family: inherit; font-size: 12.5px; }
   .fc-select { height: 34px; padding: 0 10px; }
   .fc-textarea { padding: 9px 11px; resize: vertical; }
-  .history-box { display: flex; flex-direction: column; gap: 8px; }
-  .hist-title { font-weight: 600; color: #e4e4e7; }
-  .hist-total { font-size: 11.5px; color: #a1a1aa; }
-  .hist-empty { margin: 0; font-size: 12px; color: #71717a; }
-  .hist-list { display: flex; flex-direction: column; gap: 6px; max-height: 170px; overflow-y: auto; }
-  .hist-row { padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.08); background: #141418; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .hist-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .hist-name { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hist-meta { font-size: 11px; color: #a1a1aa; }
-  .hist-del { border: none; background: transparent; color: #71717a; cursor: pointer; padding: 4px; }
-  .hist-del:hover { color: #f87171; }
   @media (max-width: 820px) { .focus-grid { grid-template-columns: 1fr; } }
 </style>

@@ -13,6 +13,7 @@
   import type { CalendarSession } from "../calendar/calendar-session.svelte";
   import DocsView from "../docs/DocsView.svelte";
   import type { DocsSession } from "../docs/docs-session.svelte";
+  import type { FocusSession } from "../focus/focus-session.svelte";
   import type { IncidentsSession } from "../infrastructure/incidents-session.svelte";
   import IssuesView from "../issues/IssuesView.svelte";
   import type { IssuesSession } from "../issues/issues-session.svelte";
@@ -55,6 +56,7 @@
     issues: IssuesSession;
     docs: DocsSession;
     calendar: CalendarSession;
+    focus: FocusSession;
     workspace: WorkspaceSession;
     runner: RunnerSession;
     inspector: DeployInspectorSession;
@@ -85,6 +87,9 @@
     onOpenUrl: (url: string) => void;
     onRefresh: () => void;
     onNavigate: (section: ActiveSection) => void;
+    onCreateSpecDoc?: (issue: import("../issues/generated-types").IssueRecord) => Promise<void>;
+    onScheduleInCalendar?: (issue: import("../issues/generated-types").IssueRecord) => Promise<void>;
+    onPromoteTodo?: (input: { projectKey: string; content: string; docTitle: string }) => void;
   }
 
   let {
@@ -109,6 +114,7 @@
     issues,
     docs,
     calendar,
+    focus,
     workspace,
     runner,
     inspector,
@@ -135,6 +141,9 @@
     onOpenUrl,
     onRefresh,
     onNavigate,
+    onCreateSpecDoc,
+    onScheduleInCalendar,
+    onPromoteTodo,
   }: Props = $props();
 
   let activeConnection = $derived(
@@ -161,6 +170,7 @@
           issues={issues.issues}
           docPages={docs.pages}
           bookings={calendar.bookings}
+          focusSummary={focus.summary}
           onOpenConnections={() => onNavigateSettingsCategory("connections")}
           onOpenProject={onOpenProjectDashboard}
           onOpenAudit={() => onNavigate("audit")}
@@ -170,11 +180,25 @@
             if (pageId) void docs.selectPage(pageId);
           }}
           onOpenCalendar={() => onNavigate("calendar")}
+          onOpenFocus={() => focus.openCockpit()}
         />
   {:else if activeSection === "issues"}
-    <IssuesView session={issues} projectNames={issueProjectNames} {toasts} />
+    <IssuesView
+      session={issues}
+      projectNames={issueProjectNames}
+      {toasts}
+      onStartFocus={(iss) =>
+        focus.startSession({
+          title: iss.title,
+          projectKey: iss.projectKey,
+          issueId: iss.id,
+          issueIdentifier: iss.identifier,
+        })}
+      {onCreateSpecDoc}
+      {onScheduleInCalendar}
+    />
   {:else if activeSection === "docs"}
-    <DocsView session={docs} projectNames={issueProjectNames} {toasts} />
+    <DocsView session={docs} projectNames={issueProjectNames} {toasts} {onPromoteTodo} />
   {:else if activeSection === "calendar"}
     <CalendarView session={calendar} issues={issues.issues} projectNames={issueProjectNames} {toasts} />
   {:else if activeSection === "project"}

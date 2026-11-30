@@ -14,12 +14,18 @@
     activeIncidentsCount?: number;
     showIncidentBadge?: boolean;
     sidebarCollapsed?: boolean;
+    focusActive?: boolean;
+    focusRunning?: boolean;
+    focusClock?: string;
+    focusLabel?: string;
     onToggleSidebar?: () => void;
     onRefresh?: () => void;
     onOpenCommandPalette?: () => void;
     onOpenNotifications?: () => void;
     onOpenStatusTarget?: () => void;
     onToggleTheme?: () => void;
+    onOpenFocus?: () => void;
+    onOpenQuickCapture?: () => void;
   }
 
   let {
@@ -30,11 +36,17 @@
     activeIncidentsCount = 0,
     showIncidentBadge = true,
     sidebarCollapsed = false,
+    focusActive = false,
+    focusRunning = false,
+    focusClock = "25:00",
+    focusLabel = "",
     onToggleSidebar,
     onRefresh,
     onOpenCommandPalette,
     onOpenNotifications,
     onToggleTheme,
+    onOpenFocus,
+    onOpenQuickCapture,
   }: Props = $props();
 </script>
 
@@ -62,7 +74,47 @@
   </div>
 
   <div class="topbar-right" data-tauri-drag-region>
+    {#if focusActive && onOpenFocus}
+      <button
+        type="button"
+        class="focus-pill tabular-nums"
+        class:is-running={focusRunning}
+        title="Rouvrir le Cockpit Deep Work Focus (Ctrl+Shift+F)"
+        onclick={onOpenFocus}
+      >
+        <span class="focus-dot" aria-hidden="true"></span>
+        <span>{focusClock}</span>
+        {#if focusLabel}
+          <span class="focus-tag">{focusLabel}</span>
+        {/if}
+      </button>
+    {/if}
+
     <div class="quick-actions">
+      {#if onOpenQuickCapture}
+        <button
+          type="button"
+          class="title-action"
+          title="Capture rapide · Tâche / Doc / RDV (Ctrl+Shift+N)"
+          aria-label="Capture rapide universelle"
+          onclick={onOpenQuickCapture}
+        >
+          <AppIcon name="plus" size={14} />
+        </button>
+      {/if}
+
+      {#if onOpenFocus}
+        <button
+          type="button"
+          class="title-action"
+          title="Mode Focus · Cockpit Deep Work (Ctrl+Shift+F)"
+          aria-label="Ouvrir le Cockpit Deep Work Focus"
+          onclick={onOpenFocus}
+        >
+          <AppIcon name="clock" size={14} />
+        </button>
+      {/if}
+
       <button
         type="button"
         class="title-action"
@@ -122,7 +174,12 @@
   .crumb-primary { font-weight: 500; color: var(--text-secondary); white-space: nowrap; }
   .crumb-context { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   @media (max-width: 960px) { .crumb-context { display: none; } }
-  .topbar-right { min-width: max-content; height: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+  .topbar-right { min-width: max-content; height: 100%; display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+  .focus-pill { height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; max-width: 190px; }
+  .focus-pill:hover { background: var(--surface-2); }
+  .focus-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
+  .focus-pill.is-running .focus-dot { background: var(--ok); }
+  .focus-tag { color: var(--muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .quick-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
   .title-action { position: relative; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text-secondary); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color var(--transition-fast), color var(--transition-fast); }
   .title-action:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
