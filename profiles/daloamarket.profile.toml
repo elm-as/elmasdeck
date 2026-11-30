@@ -1,0 +1,228 @@
+id = "daloamarket"
+name = "DaloaMarket"
+match_names = ["daloamarket", "daloa"]
+match_tables = ["users", "listings", "orders", "events"]
+currency = "FCFA"
+hidden_tables = ["spatial_ref_sys", "schema_migrations", "_prisma_migrations"]
+exclude_test_columns = ["is_test_user", "is_test_users"]
+exclude_deleted_column = "deleted_at"
+
+[[tabs]]
+id = "overview"
+label = "Vue d'ensemble"
+tables = []
+
+[[tabs]]
+id = "users"
+label = "Utilisateurs"
+tables = ["users", "ambassadors", "account_rejoin_flags", "push_subscriptions"]
+
+[[tabs]]
+id = "listings"
+label = "Annonces"
+tables = ["listings", "listing_views", "favorites", "messages"]
+
+[[tabs]]
+id = "orders"
+label = "Commandes & Livraisons"
+tables = ["orders", "delivery_persons", "delivery_assignments"]
+
+[[tabs]]
+id = "finances"
+label = "Finances"
+tables = ["escrow_transactions", "payouts", "monetization_transactions", "admin_financial_audit_logs"]
+
+[[tabs]]
+id = "moderation"
+label = "Modération"
+tables = ["reports", "order_disputes", "account_rejoin_flags", "users"]
+
+[[tabs]]
+id = "feedback"
+label = "Feedback"
+tables = ["user_feedbacks", "feature_suggestions"]
+
+[[kpis]]
+id = "users-total"
+label = "Utilisateurs"
+table = "users"
+date_col = "created_at"
+metric = "count"
+tone = "accent"
+
+[[kpis]]
+id = "listings-active"
+label = "Annonces actives"
+table = "listings"
+date_col = "created_at"
+metric = "count"
+filter_col = "status"
+filter_op = "eq"
+filter_val = "active"
+tone = "ok"
+
+[[kpis]]
+id = "events-daily"
+label = "Événements / jour"
+table = "events"
+date_col = "created_at"
+metric = "daily_avg"
+tone = "accent"
+
+[[kpis]]
+id = "orders-total"
+label = "Commandes"
+table = "orders"
+date_col = "created_at"
+metric = "count"
+tone = "accent"
+
+[[kpis]]
+id = "platform-revenue"
+label = "Revenus plateforme"
+table = "orders"
+column = "platform_commission"
+secondary_table = "monetization_transactions"
+secondary_col = "amount"
+secondary_filter_col = "status"
+secondary_filter_val = "confirmed"
+metric = "sum_dual"
+unit = "FCFA"
+tone = "ok"
+
+[[kpis]]
+id = "attention-total"
+label = "À traiter"
+table = "reports"
+metric = "attention_total"
+tone = "danger"
+
+[[area_charts]]
+title = "Inscriptions & annonces créées"
+subtitle = "Volume journalier hors comptes test et suppressions"
+
+[[area_charts.series]]
+label = "Inscriptions"
+table = "users"
+date_col = "created_at"
+
+[[area_charts.series]]
+label = "Annonces"
+table = "listings"
+date_col = "created_at"
+
+[[donuts]]
+title = "Commandes par statut"
+subtitle = "Répartition réelle des commandes"
+table = "orders"
+column = "status"
+center_label = "Commandes"
+
+[[bar_charts]]
+title = "Top 10 quartiers"
+subtitle = "Annonces publiées par quartier"
+table = "listings"
+column = "district"
+unit = "annonces"
+
+[[bar_charts]]
+title = "Annonces par catégorie"
+subtitle = "Répartition du catalogue actif"
+table = "listings"
+column = "category"
+unit = "annonces"
+
+[[heatmaps]]
+title = "Activité horaire"
+subtitle = "Événements par jour de semaine × heure"
+table = "events"
+date_col = "created_at"
+
+[[funnels]]
+title = "Entonnoir de conversion"
+subtitle = "Vues → Favoris → Messages → Commandes"
+
+[[funnels.steps]]
+label = "Vues annonces"
+table = "listing_views"
+
+[[funnels.steps]]
+label = "Favoris"
+table = "favorites"
+
+[[funnels.steps]]
+label = "Messages"
+table = "messages"
+
+[[funnels.steps]]
+label = "Commandes"
+table = "orders"
+
+[[attention_rules]]
+id = "open-reports"
+label = "Signalements ouverts"
+table = "reports"
+filter_col = "status"
+filter_op = "eq"
+filter_val = "open"
+severity = "danger"
+
+[[attention_rules]]
+id = "open-disputes"
+label = "Litiges commandes"
+table = "order_disputes"
+filter_col = "status"
+filter_op = "eq"
+filter_val = "open"
+severity = "danger"
+
+[[attention_rules]]
+id = "suspect-users"
+label = "Utilisateurs suspects"
+table = "users"
+filter_col = "is_suspect"
+filter_op = "eq"
+filter_val = "true"
+severity = "warn"
+
+[[attention_rules]]
+id = "ban-appeals"
+label = "Appels de bannissement"
+table = "users"
+filter_col = "ban_appeal_status"
+filter_op = "neq"
+filter_val = "none"
+severity = "warn"
+
+[[attention_rules]]
+id = "pending-delivery"
+label = "Livreurs à vérifier"
+table = "delivery_persons"
+filter_col = "verification_status"
+filter_op = "eq"
+filter_val = "pending"
+severity = "warn"
+
+[[attention_rules]]
+id = "failed-payouts"
+label = "Payouts en échec"
+table = "payouts"
+filter_col = "status"
+filter_op = "eq"
+filter_val = "failed"
+severity = "danger"
+
+[[attention_rules]]
+id = "pending-payouts"
+label = "Payouts en attente"
+table = "payouts"
+filter_col = "status"
+filter_op = "eq"
+filter_val = "pending"
+severity = "warn"
+
+[[attention_rules]]
+id = "rejoin-flags"
+label = "Drapeaux ré-inscription"
+table = "account_rejoin_flags"
+severity = "warn"

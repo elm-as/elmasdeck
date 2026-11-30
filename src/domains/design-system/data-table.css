@@ -1,0 +1,255 @@
+.ds-table-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ds-table-shell .table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ds-table-shell .toolbar-filters,
+.ds-table-shell .toolbar-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ds-table-shell .search-field-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ds-table-shell .search-glyph {
+  position: absolute;
+  left: 10px;
+  color: var(--muted);
+  pointer-events: none;
+  display: inline-flex;
+}
+
+.ds-table-shell .search-control {
+  width: 260px;
+  padding-left: 32px;
+}
+
+.ds-table-shell .row-count {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ds-table-shell .table-scroll {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(620px, 68vh);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  container-type: inline-size;
+}
+
+.ds-table-shell .ds-table {
+  width: 100%;
+  min-inline-size: 680px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.ds-table-shell .ds-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  padding: 0;
+  background: var(--bg-table-head);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ds-table-shell .ds-table thead th.sticky-col {
+  inset-inline-start: 0;
+  z-index: 4;
+  border-right: 1px solid var(--border);
+}
+
+.ds-table-shell .ds-table thead th:not(:has(> button)) {
+  padding: 10px 14px;
+}
+
+.ds-table-shell .sort-btn {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.ds-table-shell .sort-btn.align-right {
+  justify-content: flex-end;
+}
+
+.ds-table-shell .sort-btn:hover {
+  color: var(--text);
+}
+
+.ds-table-shell .sort-indicator {
+  opacity: 0.25;
+  display: inline-flex;
+  transition: opacity var(--transition-fast), color var(--transition-fast);
+}
+
+.ds-table-shell th[aria-sort] .sort-indicator {
+  opacity: 1;
+  color: var(--accent-text);
+}
+
+.ds-table-shell .ds-table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.ds-table-shell .ds-table.density-compact tbody tr { height: 34px; }
+.ds-table-shell .ds-table.density-normal tbody tr { height: 44px; }
+.ds-table-shell .ds-table.density-comfortable tbody tr { height: 54px; }
+
+.ds-table-shell .ds-table tbody tr:hover td,
+.ds-table-shell .ds-table tbody tr:hover th.sticky-col {
+  background: var(--bg-surface-hover);
+}
+
+.ds-table-shell .ds-table tbody tr.is-selected td,
+.ds-table-shell .ds-table tbody tr.is-selected th.sticky-col {
+  background: var(--surface-2);
+}
+
+.ds-table-shell .ds-table td,
+.ds-table-shell .ds-table tbody th.sticky-col {
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+}
+
+.ds-table-shell .ds-table.density-compact td,
+.ds-table-shell .ds-table.density-compact tbody th.sticky-col {
+  padding: 4px 12px;
+  font-size: 12.5px;
+}
+
+.ds-table-shell .ds-table tbody th.sticky-col {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 2;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+.ds-table-shell .ds-table tbody tr:last-child td,
+.ds-table-shell .ds-table tbody tr:last-child th.sticky-col {
+  border-bottom: none;
+}
+
+.ds-table-shell .align-right {
+  text-align: right;
+  justify-content: flex-end;
+}
+
+.ds-table-shell .cell-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ds-table-shell .cell-main {
+  font-weight: 500;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-table-shell .null-chip {
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  color: var(--muted);
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.ds-table-shell .cell-copy-btn {
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  opacity: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: opacity var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.ds-table-shell td:hover .cell-copy-btn,
+.ds-table-shell th.sticky-col:hover .cell-copy-btn,
+.ds-table-shell .cell-copy-btn:focus-visible {
+  opacity: 0.85;
+}
+
+.ds-table-shell .cell-copy-btn:hover {
+  opacity: 1;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.ds-table-shell .cell-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.ds-table-shell .row-primary-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-table-shell .row-primary-btn:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.ds-table-shell .action-col {
+  width: 92px;
+}
